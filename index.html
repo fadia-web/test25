@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Online MCQ Test System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 30px 0;
+        }
+
+        .quiz-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .question {
+            font-weight: 600;
+        }
+
+
+        .result-card {
+            margin-top: 30px;
+            border: none;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+            animation: fadeIn 1s;
+        }
+
+        .card-header {
+            background: linear-gradient(45deg, #007bff, #6610f2);
+            color: white;
+            padding: 20px;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .student-name {
+            color: #0d6efd;
+            font-size: 40px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .correct {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .wrong {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .percentage {
+            color: #20c997;
+            font-weight: bold;
+        }
+
+        .grade {
+            font-weight: bold;
+        }
+
+        .pass {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .print-btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+        }
+
+        .card-footer {
+            background: #f8f9fa;
+            font-size: 15px;
+            color: #666;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="quiz-card">
+
+            <h1 class="text-center mb-3">MCQ Test</h1>
+            <div class="mb-4">
+                <label class="form-label fw-bold">Enter Student Name</label>
+                <input type="text" class="form-control" id="studentName" placeholder="Enter your name" required>
+            </div>
+
+            <h4 class="text-center text-primary mb-4">
+                Student: <span id="showName">________</span>
+            </h4>
+
+            <div class="alert alert-info text-center">
+                Total Questions: 50 | Pass Marks: 50%
+            </div>
+
+            <form id="quizForm">
+
+                <div id="questions"></div>
+
+                <button type="button" class="btn btn-primary w-100 mt-3" onclick="submitQuiz()">
+                    Submit Test
+                </button>
+
+            </form>
+
+            <div id="result"></div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+
+            {
+                question: "What does CPU stand for?",
+                options: [
+                    "Central Processing Unit",
+                    "Computer Processing Unit",
+                    "Central Program Unit",
+                    "Computer Program Unit"
+                ],
+                answer: "Central Processing Unit"
+            },
+
+            {
+                question: "What does HTML stand for?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Text Markup Language",
+                    "Home Tool Markup Language",
+                    "Hyper Tool Markup Language"
+                ],
+                answer: "Hyper Text Markup Language"
+            },
+            {
+                question: "Which HTML attribute is used to provide alternative text for an image?",
+                options: [
+                    "title",
+                    "src",
+                    "alt",
+                    "name"
+                ],
+                answer: "alt"
+            },
+            {
+                question: "Which HTML tag is used to define machine-readable date and time information?",
+                options: [
+                    "<date>",
+                    "<datetime>",
+                    "<time>",
+                    "<calendar>"
+                ],
+                answer: "<time>"
+            },
+            {
+                question: "Which HTML5 element represents navigation links?",
+                options: [
+                    "<navigate>",
+                    "<navbar>",
+                    "<nav>",
+                    "<menu>"
+                ],
+                answer: "<nav>"
+            },
+            {
+                question: "Which HTML5 input type is used for selecting a date?",
+                options: [
+                    "calendar",
+                    "datetime",
+                    "date",
+                    "time"
+                ],
+                answer: "date"
+            },
+
+            {
+                question: "Which HTML tag creates a hyperlink?",
+                options: [
+                    "<a>",
+                    "<link>",
+                    "<url>",
+                    "<href>"
+                ],
+                answer: "<a>"
+            },
+            {
+                question: "Which tag is used to create a line break?",
+                options: [
+                    "<br>",
+                    "<lh>",
+                    "<lb>",
+                    "<hr>"
+                ],
+                answer: "<br>"
+            },
+
+            {
+                question: "Which HTML tag creates an ordered list?",
+                options: [
+                    "<ol>",
+                    "<ul>",
+                    "<li>",
+                    "<list>"
+                ],
+                answer: "<ol>"
+            },
+
+            {
+                question: "Which CSS property changes text color?",
+                options: [
+                    "fo nt-color",
+                    "text-color",
+                    "color",
+                    "bg-color"
+                ],
+                answer: "color"
+            },
+
+            {
+                question: "Which symbol represents an ID selector in CSS?",
+                options: [
+                    ".",
+                    "#",
+                    "*",
+                    "@"
+                ],
+                answer: "#"
+            },
+            {
+                question: "Which property is used to make text bold?",
+                options: [
+                    "font-weight",
+                    "text-bold",
+                    "font-style",
+                    "font-bold"
+                ],
+                answer: "font-weight"
+            },
+
+            {
+                question: "Which property is used to align text?",
+                options: [
+                    "text-position",
+                    "text-align",
+                    "align-text",
+                    "font-align"
+                ],
+                answer: "text-align"
+            },
+
+            {
+                question: "Which property adds space inside an element?",
+                options: [
+                    "margin",
+                    "spacing",
+                    "padding",
+                    "border-spacing"
+                ],
+                answer: "padding"
+            }, {
+                question: "What is the default value of the CSS position property?",
+                options: ["absolute", "relative", "static", "fixed"],
+                answer: "static"
+            },
+
+            {
+                question: "Which value of the position property places an element relative to the browser window?",
+                options: ["absolute", "relative", "fixed", "static"],
+                answer: "fixed"
+            },
+
+            {
+                question: "Which CSS property prevents content from overflowing its container by hiding it?",
+                options: ["visibility", "overflow", "display", "clip"],
+                answer: "overflow"
+            },
+            {
+                question: "JavaScript is a?",
+                options: [
+                    "Database",
+                    "Programming Language",
+                    "Browser",
+                    "Operating System"
+                ],
+                answer: "Programming Language"
+            },
+
+            {
+                question: "Which function displays a popup message?",
+                options: [
+                    "show()",
+                    "print()",
+                    "alert()",
+                    "display()"
+                ],
+                answer: "alert()"
+            },
+            {
+                question: "Which method is used to print data in the browser console?",
+                options: [
+                    "console.print()",
+                    "console.log()",
+                    "print()",
+                    "log.console()"
+                ],
+                answer: "console.log()"
+            }, {
+                question: "Which event occurs when a button is clicked?",
+                options: [
+                    "onload",
+                    "onclick",
+                    "onmouseover",
+                    "onchange"
+                ],
+                answer: "onclick"
+            },
+
+            {
+                question: "Which operator is used for addition?",
+                options: [
+                    "-",
+                    "*",
+                    "+",
+                    "/"
+                ],
+                answer: "+"
+            }, {
+                question: "Which statement is used for decision making?",
+                options: [
+                    "for",
+                    "while",
+                    "if",
+                    "loop"
+                ],
+                answer: "if"
+            },
+
+            {
+                question: "Which loop is commonly used to repeat code?",
+                options: [
+                    "if",
+                    "switch",
+                    "for",
+                    "break"
+                ],
+                answer: "for"
+            },
+
+            {
+                question: "Which method is used to select an element by ID?",
+                options: [
+                    "getElementByClass()",
+                    "getElementById()",
+                    "queryClass()",
+                    "getTagName()"
+                ],
+                answer: "getElementById()"
+            },
+
+            {
+                question: "Which symbol is used for single-line comments in JavaScript?",
+                options: [
+                    "<!-- -->",
+                    "/* */",
+                    "//",
+                    "#"
+                ],
+                answer: "//"
+            },
+            {
+                question: "Which keyword is used to declare a block-scoped variable?",
+                options: ["int", "var", "let", "define"],
+                answer: "let"
+            },
+
+            {
+                question: "Which symbol is used for strict equality comparison?",
+                options: ["=", "==", "===", "!="],
+                answer: "==="
+            },
+
+            {
+                question: "Which function converts a string to an integer?",
+                options: ["parseInt()", "toString()", "Number()", "parseFloat()"],
+                answer: "parseInt()"
+            },
+            {
+                question: "Which loop executes at least once?",
+                options: ["for", "while", "do...while", "foreach"],
+                answer: "do...while"
+            },
+
+            {
+                question: "Which method writes content directly to the web page?",
+                options: ["console.log()", "document.write()", "alert()", "innerHTML()"],
+                answer: "document.write()"
+            },
+
+            {
+                question: "Which property returns the length of an array?",
+                options: ["size", "count", "length", "index"],
+                answer: "length"
+            },
+
+            {
+                question: "Bootstrap is a?",
+                options: [
+                    "Database",
+                    "Operating System",
+                    "CSS Framework",
+                    "Programming Language"
+                ],
+                answer: "CSS Framework"
+            },
+            {
+                question: "Which Bootstrap class creates a responsive image?",
+                options: [
+                    ".img-responsive",
+                    ".img-fluid",
+                    ".responsive-img",
+                    ".img-auto"
+                ],
+                answer: ".img-fluid"
+            },
+
+            {
+                question: "Which Bootstrap class creates a fixed-width container?",
+                options: [
+                    ".row",
+                    ".container",
+                    ".col",
+                    ".wrapper"
+                ],
+                answer: ".container"
+            }, {
+                question: "Which class makes text centered?",
+                options: [
+                    ".text-center",
+                    ".align-center",
+                    ".center-text",
+                    ".justify-center"
+                ],
+                answer: ".text-center"
+            },
+
+            {
+                question: "Which Bootstrap class gives a green button?",
+                options: [
+                    ".btn-primary",
+                    ".btn-danger",
+                    ".btn-success",
+                    ".btn-warning"
+                ],
+                answer: ".btn-success"
+            },
+
+            {
+                question: "PHP is a?",
+                options: [
+                    "Server Side Language",
+                    "Database",
+                    "Operating System",
+                    "Framework"
+                ],
+                answer: "Server Side Language"
+            },
+            {
+                question: "PHP code starts with?",
+                options: [
+                    "<php>",
+                    "<?php",
+                    "<script>",
+                    "<code>"
+                ],
+                answer: "<?php"
+            },
+
+            {
+                question: "Which symbol is used for variables in PHP?",
+                options: [
+                    "#",
+                    "$",
+                    "@",
+                    "&"
+                ],
+                answer: "$"
+            }, {
+                question: "Which operator is used for concatenation in PHP?",
+                options: [
+                    "+",
+                    "&",
+                    ".",
+                    "*"
+                ],
+                answer: "."
+            },
+            {
+                question: "Which superglobal variable is used to collect form data sent with method POST?",
+                options: [
+                    "$_GET",
+                    "$_POST",
+                    "$_REQUEST",
+                    "$_SESSION"
+                ],
+                answer: "$_POST"
+            },
+
+            {
+                question: "Which function is used to connect PHP with MySQL?",
+                options: [
+                    "mysql_connect()",
+                    "mysqli_connect()",
+                    "db_connect()",
+                    "connect_mysql()"
+                ],
+                answer: "mysqli_connect()"
+            },
+            {
+                question: "Which SQL command retrieves data?",
+                options: [
+                    "GET",
+                    "SHOW",
+                    "SELECT",
+                    "FETCH"
+                ],
+                answer: "SELECT"
+            }, {
+                question: "Which query is used to display all records from the students table?",
+                options: [
+                    "SELECT * FROM students;",
+                    "SHOW students;",
+                    "GET students;",
+                    "DISPLAY students;"
+                ],
+                answer: "SELECT * FROM students;"
+            },
+
+            {
+                question: "Which query inserts a new record into the students table?",
+                options: [
+                    "ADD INTO students VALUES(1,'Ali');",
+                    "INSERT INTO students VALUES(1,'Ali');",
+                    "CREATE students VALUES(1,'Ali');",
+                    "UPDATE students VALUES(1,'Ali');"
+                ],
+                answer: "INSERT INTO students VALUES(1,'Ali');"
+            },
+            {
+                question: "Which SQL query is used to remove records from a table?",
+                options: [
+                    "DROP",
+                    "REMOVE",
+                    "DELETE",
+                    "ERASE"
+                ],
+                answer: "DELETE"
+            },
+
+            {
+                question: "Which SQL query is used to create a new table?",
+                options: [
+                    "CREATE TABLE",
+                    "NEW TABLE",
+                    "MAKE TABLE",
+                    "ADD TABLE"
+                ],
+                answer: "CREATE TABLE"
+            },
+            {
+                question: "Which query updates the name of student with id=1?",
+                options: [
+                    "MODIFY students SET name='Ahmed' WHERE id=1;",
+                    "UPDATE students SET name='Ahmed' WHERE id=1;",
+                    "CHANGE students name='Ahmed' WHERE id=1;",
+                    "ALTER students SET name='Ahmed' WHERE id=1;"
+                ],
+                answer: "UPDATE students SET name='Ahmed' WHERE id=1;"
+            }, {
+                question: "Which query deletes the record with id=5?",
+                options: [
+                    "REMOVE FROM students WHERE id=5;",
+                    "DELETE FROM students WHERE id=5;",
+                    "DROP students WHERE id=5;",
+                    "ERASE students WHERE id=5;"
+                ],
+                answer: "DELETE FROM students WHERE id=5;"
+            }
+
+        ];
+
+        const container =
+            document.getElementById("questions");
+
+        document.getElementById("studentName").addEventListener("keyup", function () {
+            document.getElementById("showName").innerText = this.value;
+        });
+        questions.forEach((q, index) => {
+
+            let html = `
+<div class="question-box">
+
+<p class="question">
+${index+1}. ${q.question}
+</p>
+`;
+
+            q.options.forEach(option => {
+
+                html += `
+<div class="form-check">
+<input
+class="form-check-input"
+type="radio"
+name="q${index}"
+value="${option}">
+
+<label class="form-check-label">
+${option.replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+</label>
+</div>
+`;
+
+            });
+
+            html += `</div>`;
+
+            container.innerHTML += html;
+
+        });
+
+        function submitQuiz() {
+
+            let studentName = document.getElementById("studentName").value;
+
+            if (studentName == "") {
+                alert("Please enter your name!");
+                return;
+            }
+
+            let score = 0;
+
+            questions.forEach((q, index) => {
+
+                let selected = document.querySelector(
+                    `input[name="q${index}"]:checked`
+                );
+
+                if (selected && selected.value === q.answer) {
+                    score++;
+                }
+
+            });
+
+            let total = questions.length;
+            let wrong = total - score;
+
+            let percentage = ((score / total) * 100).toFixed(2);
+
+            let grade = "";
+
+            if (percentage >= 90)
+                grade = "A+ 🏆 ";
+            else if (percentage >= 80)
+                grade = "A 🏆 ";
+            else if (percentage >= 70)
+                grade = "B";
+            else if (percentage >= 60)
+                grade = "C";
+            else if (percentage >= 50)
+                grade = "D";
+            else
+                grade = "F";
+
+            let status = percentage >= 50 ? "PASS" : "FAIL";
+
+            document.getElementById("result").innerHTML = `
+
+<div class="card result-card">
+
+<div class="card-header text-center">
+<h2>🎓 Online MCQ Test Result</h2>
+</div>
+
+<div class="card-body text-center">
+
+<h3>👨‍🎓 Student Name: ${studentName}</h3>
+
+
+<hr>
+
+<h4>Total Questions : ${total}</h4>
+
+<h4 class="correct">
+Correct Answers : ${score}
+</h4>
+
+<h4 class="wrong">
+Wrong Answers : ${wrong}
+</h4>
+
+<h4 class="percentage">
+Percentage : ${percentage}%
+</h4>
+
+<h3 class="grade">
+Grade : ${grade}
+</h3>
+
+<h4 class="${percentage>=50?'pass':'fail'}">
+${status}
+</h4>
+
+<button class="btn btn-primary print-btn mt-3"
+onclick="window.print()">
+🖨 Print Result
+</button>
+
+</div>
+
+<div class="card-footer text-center">
+Developed By Fadia Jawaid
+</div>
+
+</div>
+`;
+
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: "smooth"
+            });
+
+        }
+    </script>
+
+</body>
+
+</html>
